@@ -1,0 +1,85 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #F2F4F4;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+#app {
+  text-align: center;
+  width: 100%;
+  max-width: 900px;
+  padding: 20px;
+}
+
+.contenedor-actividad {
+  padding: 40px 20px;
+  border-radius: 15px;
+  position: relative;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+}
+
+.oculta { display: none !important; }
+
+/* Botones Generales */
+button {
+  font-size: 18px; font-weight: bold; padding: 15px; margin: 10px;
+  border: none; border-radius: 10px; cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+button:hover:not(:disabled) { transform: scale(1.05); filter: brightness(1.1); }
+button:disabled { background-color: #BDC3C7 !important; cursor: not-allowed; }
+
+.btn-menu { display: block; width: 80%; margin: 15px auto; color: white; }
+.btn-peligro { background-color: #E74C3C; color: white; position: absolute; top: 10px; left: 10px; padding: 10px 15px; font-size: 14px;}
+.btn-accion { background-color: #3B8ED0; color: white; width: 150px; }
+
+/* Selector de Niveles */
+.selector-nivel button {
+  background-color: #ecf0f1; color: #2c3e50; font-size: 14px; padding: 10px 15px;
+}
+.selector-nivel button.activo { background-color: #34495e; color: white; }
+
+/* Actividad Gallinas */
+#marcador { font-size: 80px; font-weight: bold; margin-bottom: 10px; }
+#digito-izq { color: #1F6AA5; }
+#digito-der { color: #E74C3C; }
+
+#granja {
+  background-color: #EDBB99; border-radius: 15px;
+  width: 100%; max-width: 700px; height: 320px;
+  margin: 0 auto 20px auto; display: flex;
+  justify-content: space-around; align-items: center;
+}
+
+#lado-izq, #lado-der {
+  width: 45%; height: 280px; display: grid;
+  grid-template-columns: repeat(4, 1fr); gap: 5px;
+  align-content: center; justify-items: center;
+  border: 6px solid transparent; border-radius: 10px;
+  transition: border-color 0.5s ease;
+}
+
+.cerca-activa { border-color: #5C3A21 !important; background-color: #D35400; }
+.gallina { width: 60px; height: 60px; background-image: url('/assets/gallina.png'); background-size: cover; transition: all 0.4s ease; }
+.gallina.pequena { width: 40px; height: 40px; }
+
+/* Actividades Dinero */
+#area-dinero, #area-bandeja {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 15px; min-height: 150px; padding: 20px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+
+.img-dinero { object-fit: contain; }
+.img-billete { width: 140px; height: 65px; }
+.img-moneda { width: 60px; height: 60px; }
+
+.caja-input { display: flex; flex-direction: column; align-items: center; margin: 0 10px; }
+.caja-input input { font-size: 30px; width: 70px; text-align: center; border: 2px solid #bdc3c7; border-radius: 5px; padding: 5px; }
+
+.cartera img { cursor: pointer; transition: transform 0.2s; margin: 0 10px; }
+.cartera img:hover { transform: scale(1.1); }

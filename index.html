@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto Educativo</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="menu">
+      <h1>Menú Principal</h1>
+      <p>Selecciona una actividad:</p>
+      <button class="btn-menu" id="btn-ir-gallinas" style="background-color: #3a59d5 ;">1. Contar Gallinas 🐔</button>
+      <button class="btn-menu" id="btn-ir-monedas" style="background-color: #40C253;">2. Monedas y Billetes 🪙💵</button>
+      <button class="btn-menu" id="btn-ir-tiendita" style="background-color: #F39C12;">3. Tiendita 🛒</button>
+      <button class="btn-menu" id="btn-ir-silabario" style="background-color: #9B59B6;">4. Leer por Sílabas 📖</button>
+    </div>
+
+    <div id="actividad-gallinas" class="oculta contenedor-actividad">
+      <button class="btn-peligro btn-volver">⬅ Volver</button>
+      <div id="marcador">
+        <span id="digito-izq"></span><span id="digito-der">0</span>
+      </div>
+      <div id="granja">
+        <div id="lado-izq"></div>
+        <div id="lado-der"></div>
+      </div>
+      <div id="controles">
+        <button id="btn-ant" class="btn-accion">⬅ Anterior</button>
+        <button id="btn-sig" class="btn-accion">Siguiente ➡</button>
+      </div>
+    </div>
+
+    <div id="actividad-monedas" class="oculta contenedor-actividad" style="background-color: #D5F5E3;">
+      <button class="btn-peligro btn-volver">⬅ Volver</button>
+      <h2>¿Cuánto dinero hay? 🪙💵</h2>
+      
+      <div class="selector-nivel">
+        <button onclick="cambiarNivelMonedas(1)">Nivel 1</button>
+        <button onclick="cambiarNivelMonedas(2)">Nivel 2</button>
+        <button onclick="cambiarNivelMonedas(3)">Nivel 3</button>
+        <button onclick="cambiarNivelMonedas(4)">Nivel 4</button>
+      </div>
+
+      <div id="area-dinero"></div>
+
+      <div id="cajas-inputs" style="display: flex; justify-content: center; margin-top: 15px;">
+        </div>
+
+      <div class="controles-juego">
+        <button id="btn-revisar-monedas" style="background-color: #27AE60; color: white;">¡Revisar! ✅</button>
+        <button id="btn-salto-monedas" style="background-color: #F39C12; color: white;">Cambiar Reto 🔄</button>
+      </div>
+      <h3 id="resultado-monedas"></h3>
+    </div>
+
+    <div id="actividad-tiendita" class="oculta contenedor-actividad" style="background-color: #FAD7A1;">
+      <button class="btn-peligro btn-volver">⬅ Volver</button>
+      <h2>La Tiendita 🛒</h2>
+      
+      <div class="selector-nivel">
+        <button onclick="cambiarNivelTiendita(1)">Nivel 1</button>
+        <button onclick="cambiarNivelTiendita(2)">Nivel 2</button>
+        <button onclick="cambiarNivelTiendita(3)">Nivel 3</button>
+        <button onclick="cambiarNivelTiendita(4)">Nivel 4</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-around; margin: 10px 0;">
+        <h2 id="lbl-objetivo" style="color: #C0392B;">Total: $0</h2>
+        <h2 id="lbl-actual" style="color: #27AE60;">Llevas: $0</h2>
+      </div>
+
+      <div id="cartera" class="cartera">
+        </div>
+
+      <div id="area-bandeja"></div>
+
+      <div class="controles-juego">
+        <button id="btn-pagar" style="background-color: #27AE60; color: white;">¡Pagar! ✅</button>
+        <button id="btn-limpiar" style="background-color: #E74C3C; color: white;">Limpiar 🗑️</button>
+        <button id="btn-salto-tiendita" style="background-color: #F39C12; color: white;">Cambiar Reto 🔄</button>
+      </div>
+      <h3 id="resultado-tiendita"></h3>
+    </div>
+
+    <div id="actividad-silabario" class="oculta contenedor-actividad" style="background-color: #E8DAEF;">
+      <button class="btn-peligro btn-volver">⬅ Volver</button>
+      <h2>Lectura por Sílabas 📖</h2>
+      
+      <div class="selector-nivel">
+        <button data-nivel="0" onclick="window.cambiarNivelSilabario(0)">Bases</button>
+        <button data-nivel="1" onclick="window.cambiarNivelSilabario(1)">Nivel 1</button>
+        <button data-nivel="2" onclick="window.cambiarNivelSilabario(2)">Nivel 2</button>
+        <button data-nivel="3" onclick="window.cambiarNivelSilabario(3)">Nivel 3</button>
+        <button data-nivel="4" onclick="window.cambiarNivelSilabario(4)">Nivel 4</button>
+      </div>
+
+      <div class="selector-formato" style="margin-top: 15px;">
+        <button id="btn-formato-minusculas" class="btn-formato" style="padding: 5px 15px; font-size: 14px; background-color: #34495e; color: white;" onclick="window.cambiarFormatoSilabario('minusculas')">abc</button>
+        <button id="btn-formato-mayusculas" class="btn-formato" style="padding: 5px 15px; font-size: 14px; background-color: #ecf0f1; color: #2c3e50;" onclick="window.cambiarFormatoSilabario('mayusculas')">ABC</button>
+        <button id="btn-formato-inicial" class="btn-formato" style="padding: 5px 15px; font-size: 14px; background-color: #ecf0f1; color: #2c3e50;" onclick="window.cambiarFormatoSilabario('inicial')">Abc</button>
+      </div>
+
+      <div id="area-palabra" style="font-size: 90px; font-weight: bold; margin: 40px 0; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); letter-spacing: 2px;">
+        </div>
+
+      <div class="controles-juego">
+        <button id="btn-nueva-palabra" style="background-color: #8E44AD; color: white; font-size: 24px;">¡Otra palabra! 🎲</button>
+      </div>
+    </div>
+
+  </div> <script type="module" src="./src/main.js"></script>
+</body>
+</html>
