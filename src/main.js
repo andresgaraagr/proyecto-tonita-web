@@ -1,5 +1,6 @@
 import { obtenerPalabraAleatoria } from './activities/silabario.js';
 import { generarHTMLSilabas } from './utils/colores.js';
+
 // ==========================================
 // REFERENCIAS Y NAVEGACIÓN
 // ==========================================
@@ -7,19 +8,18 @@ const menu = document.getElementById('menu');
 const actGallinas = document.getElementById('actividad-gallinas');
 const actMonedas = document.getElementById('actividad-monedas');
 const actTiendita = document.getElementById('actividad-tiendita');
-const actSilabario = document.getElementById('actividad-silabario'); // Nuevo
+const actSilabario = document.getElementById('actividad-silabario');
 
 document.getElementById('btn-ir-gallinas').addEventListener('click', () => { mostrarPantalla(actGallinas); actualizarInterfazGallinas(); });
 document.getElementById('btn-ir-monedas').addEventListener('click', () => { mostrarPantalla(actMonedas); window.cambiarNivelMonedas(1); });
 document.getElementById('btn-ir-tiendita').addEventListener('click', () => { mostrarPantalla(actTiendita); window.cambiarNivelTiendita(1); });
-// Botón del silabario a prueba de balas
 document.getElementById('btn-ir-silabario').addEventListener('click', () => { mostrarPantalla(actSilabario); window.cambiarNivelSilabario(0); });
+
 document.querySelectorAll('.btn-volver').forEach(btn => {
   btn.addEventListener('click', () => { mostrarPantalla(menu); });
 });
 
 function mostrarPantalla(pantalla) {
-  // Ahora ocultamos las 4 pantallas antes de mostrar la que queremos
   [menu, actGallinas, actMonedas, actTiendita, actSilabario].forEach(p => p.classList.add('oculta'));
   pantalla.classList.remove('oculta');
 }
@@ -80,13 +80,35 @@ async function animacionDiez() {
 }
 
 async function animacionVeinte() {
-  enAnimacionGallinas = true; document.getElementById('btn-ant').disabled = true; document.getElementById('btn-sig').disabled = true;
-  document.getElementById('digito-izq').textContent = '2'; document.getElementById('digito-der').textContent = '0';
-  document.getElementById('lado-izq').classList.add('cerca-activa');
-  for (let i = 0; i < 10; i++) document.getElementById('lado-der').innerHTML += `<div class="gallina pequena"></div>`;
+  enAnimacionGallinas = true; 
+  document.getElementById('btn-ant').disabled = true; 
+  document.getElementById('btn-sig').disabled = true;
+  
+  document.getElementById('digito-izq').textContent = '2'; 
+  document.getElementById('digito-der').textContent = '0';
+  
+  const ladoIzq = document.getElementById('lado-izq');
+  const ladoDer = document.getElementById('lado-der');
+
+  ladoIzq.innerHTML = '';
+  ladoDer.innerHTML = '';
+  
+  ladoIzq.classList.add('cerca-activa');
+  for (let i = 0; i < 10; i++) {
+    ladoIzq.innerHTML += `<div class="gallina pequena"></div>`;
+  }
+  
+  for (let i = 0; i < 10; i++) {
+    ladoDer.innerHTML += `<div class="gallina pequena"></div>`;
+  }
+  
   await esperar(600);
-  document.getElementById('lado-der').classList.add('cerca-activa'); document.getElementById('digito-der').style.color = '#2ECC71';
-  enAnimacionGallinas = false; document.getElementById('btn-ant').disabled = false;
+  
+  ladoDer.classList.add('cerca-activa'); 
+  document.getElementById('digito-der').style.color = '#2ECC71';
+  
+  enAnimacionGallinas = false; 
+  document.getElementById('btn-ant').disabled = false;
 }
 
 // ==========================================
@@ -115,19 +137,17 @@ function generarRetoMonedas() {
   cantMonedas[100] = nivelMonedas >= 3 ? randInt(1, 9) : 0;
   cantMonedas[1000] = nivelMonedas >= 4 ? randInt(1, 9) : 0;
 
-  // Dibujar Dinero
   const areaDinero = document.getElementById('area-dinero');
   areaDinero.innerHTML = '';
   [1000, 100, 10, 1].forEach(val => {
     for (let i = 0; i < cantMonedas[val]; i++) {
       let clase = val >= 100 ? 'img-billete' : 'img-moneda';
-      let ext = val === 100 ? 'jpg' : 'png'; // Ojo aquí muchacho
+      let ext = val === 100 ? 'jpg' : 'png';
       let src = `/assets/${val >= 100 ? 'billete' : 'moneda'}${val}.${ext}`;
       areaDinero.innerHTML += `<img src="${src}" class="img-dinero ${clase}">`;
     }
   });
 
-  // Dibujar Cajas de Input
   const areaCajas = document.getElementById('cajas-inputs');
   areaCajas.innerHTML = '';
   [1000, 100, 10, 1].forEach(val => {
@@ -165,6 +185,27 @@ function revisarMonedas() {
 let nivelTiendita = 1;
 let objetivoTiendita = 0;
 let dineroBandeja = { 1000: 0, 100: 0, 10: 0, 1: 0 };
+let enConversionTiendita = false; 
+
+// NUEVO: Generador ponderado (2/3 de prob para números <= 5 y 1/3 para > 5)
+function generarNumeroPonderado(cifras) {
+  let resultado = '';
+  for (let i = 0; i < cifras; i++) {
+    let esPrimerDigito = (i === 0);
+    let esMenorOIgualA5 = Math.random() < (2 / 3); // 66.6% de probabilidad
+    
+    let opciones;
+    if (esMenorOIgualA5) {
+      // Si es el primer dígito, no puede ser 0
+      opciones = esPrimerDigito ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5];
+    } else {
+      opciones = [6, 7, 8, 9];
+    }
+    
+    resultado += opciones[Math.floor(Math.random() * opciones.length)];
+  }
+  return parseInt(resultado, 10);
+}
 
 window.cambiarNivelTiendita = function(nivel) {
   nivelTiendita = nivel;
@@ -181,26 +222,58 @@ function generarRetoTiendita() {
   limpiarBandeja();
   document.getElementById('resultado-tiendita').textContent = "";
   document.getElementById('btn-pagar').disabled = false;
+  enConversionTiendita = false; 
   
-  if (nivelTiendita === 1) objetivoTiendita = randInt(1, 9);
-  else if (nivelTiendita === 2) objetivoTiendita = randInt(10, 99);
-  else if (nivelTiendita === 3) objetivoTiendita = randInt(100, 999);
-  else objetivoTiendita = randInt(1000, 9999);
+  // Asignamos el objetivo usando la nueva función ponderada
+  if (nivelTiendita === 1) objetivoTiendita = generarNumeroPonderado(1);
+  else if (nivelTiendita === 2) objetivoTiendita = generarNumeroPonderado(2);
+  else if (nivelTiendita === 3) objetivoTiendita = generarNumeroPonderado(3);
+  else objetivoTiendita = generarNumeroPonderado(4);
   
   document.getElementById('lbl-objetivo').textContent = `Total: $${objetivoTiendita}`;
   
-  // Mostrar u ocultar botones de cartera según nivel
   const cartera = document.getElementById('cartera');
   cartera.innerHTML = '';
   [1000, 100, 10, 1].forEach(val => {
     if ((val === 1000 && nivelTiendita < 4) || (val === 100 && nivelTiendita < 3) || (val === 10 && nivelTiendita < 2)) return;
     let clase = val >= 100 ? 'img-billete' : 'img-moneda';
     let ext = val === 100 ? 'jpg' : 'png';
-    cartera.innerHTML += `<img src="/assets/${val >= 100 ? 'billete' : 'moneda'}${val}.${ext}" class="img-dinero ${clase}" onclick="agregarDinero(${val})">`;
+    
+    // NUEVO: Estructura HTML con la imagen clickeable + input + botón
+    cartera.innerHTML += `
+      <div class="item-cartera" style="display: inline-block; text-align: center; margin: 10px; vertical-align: top;">
+        <img src="/assets/${val >= 100 ? 'billete' : 'moneda'}${val}.${ext}" class="img-dinero ${clase}" onclick="agregarDinero(${val})" style="cursor: pointer; display: block; margin: 0 auto;">
+        <div style="margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 5px;">
+          <input type="number" id="input-tiendita-${val}" min="0" max="9" placeholder="0" style="width: 50px; text-align: center; border-radius: 5px; border: 1px solid #ccc; padding: 4px; font-size: 1rem;">
+          <button onclick="fijarDinero(${val})" style="font-size: 0.9rem; padding: 4px 10px; border-radius: 5px; border: none; background-color: #3498db; color: white; cursor: pointer; font-weight: bold;">Poner</button>
+        </div>
+      </div>
+    `;
   });
 }
+
+// NUEVA FUNCIÓN: Permite fijar directamente la cantidad desde el input
+window.fijarDinero = function(val) {
+  if (enConversionTiendita) return; 
+
+  const inputRef = document.getElementById(`input-tiendita-${val}`);
+  let cantidadIngresada = parseInt(inputRef.value);
+
+  // Validaciones de seguridad
+  if (isNaN(cantidadIngresada) || cantidadIngresada < 0) cantidadIngresada = 0;
+  if (cantidadIngresada > 9) cantidadIngresada = 9;
+
+  // Sobrescribe directamente la denominación borrando lo que había antes
+  dineroBandeja[val] = cantidadIngresada;
+  inputRef.value = ''; // Limpiamos el input después de ponerlo
+
+  actualizarBandeja();
+  revisarConversionesDinero();
+}
+
 window.agregarDinero = function(val) {
-  // Regla de excepción: El billete de 1000 no puede pasar de 9
+  if (enConversionTiendita) return; 
+
   if (val === 1000 && dineroBandeja[1000] >= 9) {
     const res = document.getElementById('resultado-tiendita');
     res.textContent = "¡Ya no hay billetes más grandes! 🛑";
@@ -208,26 +281,23 @@ window.agregarDinero = function(val) {
     return;
   }
 
-  // Agregamos el dinero normalmente
   dineroBandeja[val]++;
   actualizarBandeja();
-
-  // Ejecutamos la revisión de conversiones en cadena
   revisarConversionesDinero();
 }
 
 function revisarConversionesDinero() {
-  // 10 monedas de $1 -> 1 moneda de $10
   if (dineroBandeja[1] >= 10) {
+    enConversionTiendita = true; 
     setTimeout(() => {
       dineroBandeja[1] -= 10;
       dineroBandeja[10]++;
       actualizarBandeja();
-      revisarConversionesDinero(); // Revisa si el cambio activó otra conversión
-    }, 400); // 400 milisegundos para que se note el cambio visual
+      revisarConversionesDinero(); 
+    }, 400); 
   }
-  // 10 monedas de $10 -> 1 billete de $100
   else if (dineroBandeja[10] >= 10) {
+    enConversionTiendita = true; 
     setTimeout(() => {
       dineroBandeja[10] -= 10;
       dineroBandeja[100]++;
@@ -235,12 +305,12 @@ function revisarConversionesDinero() {
       revisarConversionesDinero();
     }, 400);
   }
-  // 10 billetes de $100 -> 1 billete de $1000
   else if (dineroBandeja[100] >= 10) {
-    // Protección por si ya hay 9 billetes de 1000, no dejamos que se acumule el décimo de 100
+    enConversionTiendita = true; 
     if (dineroBandeja[1000] >= 9) {
-      dineroBandeja[100] = 9; // Forzamos el límite máximo en 9
+      dineroBandeja[100] = 9; 
       actualizarBandeja();
+      enConversionTiendita = false; 
       return;
     }
     setTimeout(() => {
@@ -249,17 +319,22 @@ function revisarConversionesDinero() {
       actualizarBandeja();
       revisarConversionesDinero();
     }, 400);
+  } 
+  else {
+    enConversionTiendita = false; 
   }
 }
 
 window.quitarDinero = function(val) {
+  if (enConversionTiendita) return; 
+
   if (dineroBandeja[val] > 0) {
     dineroBandeja[val]--;
-    // Limpiamos advertencias si quita dinero
     document.getElementById('resultado-tiendita').textContent = "";
   }
   actualizarBandeja();
 }
+
 function limpiarBandeja() {
   dineroBandeja = { 1000: 0, 100: 0, 10: 0, 1: 0 };
   actualizarBandeja();
@@ -295,16 +370,16 @@ function revisarTiendita() {
     res.textContent = "¡Te pasaste de la cuenta! Dale a limpiar y vuelve a intentar. 😅"; res.style.color = "#E74C3C";
   }
 }
+
 // ==========================================
 // LÓGICA: SILABARIO
 // ==========================================
 let nivelSilabario = 0; 
-let formatoSilabario = 'minusculas'; // Estado por defecto
+let formatoSilabario = 'minusculas'; 
 
 window.cambiarNivelSilabario = function(nivel) {
   nivelSilabario = nivel;
   const botones = document.querySelectorAll('#actividad-silabario .selector-nivel button');
-  // Buscamos por el atributo personalizado para que no importe el orden
   botones.forEach((b) => {
     const dataNivel = b.getAttribute('data-nivel');
     b.classList.toggle('activo', dataNivel !== null && parseInt(dataNivel) === nivel);
@@ -315,7 +390,6 @@ window.cambiarNivelSilabario = function(nivel) {
 window.cambiarFormatoSilabario = function(formato) {
   formatoSilabario = formato;
   const botones = document.querySelectorAll('.btn-formato');
-  // Pintamos el botón seleccionado y despintamos los otros
   botones.forEach(b => {
     if (b.id === `btn-formato-${formato}`) {
       b.style.backgroundColor = '#34495e';
@@ -333,7 +407,6 @@ document.getElementById('btn-nueva-palabra').addEventListener('click', mostrarNu
 function mostrarNuevaPalabra() {
   let palabra = obtenerPalabraAleatoria(nivelSilabario);
   
-  // Transformamos la palabra según el botón activo antes de enviarla a cortar en sílabas
   if (formatoSilabario === 'mayusculas') {
     palabra = palabra.toUpperCase();
   } else if (formatoSilabario === 'inicial') {
