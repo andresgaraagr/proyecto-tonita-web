@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Proyecto Educativo</title>
+  <!-- Fuente Fredoka: Ideal para niños, el 1 y el 7 se distinguen perfecto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -11,10 +15,11 @@
     <div id="menu">
       <h1>Menú Principal</h1>
       <p>Selecciona una actividad:</p>
-      <button class="btn-menu" id="btn-ir-gallinas" style="background-color: #3a59d5 ;">1. Contar Gallinas 🐔</button>
-      <button class="btn-menu" id="btn-ir-monedas" style="background-color: #40C253;">2. Monedas y Billetes 🪙💵</button>
-      <button class="btn-menu" id="btn-ir-tiendita" style="background-color: #F39C12;">3. Tiendita 🛒</button>
-      <button class="btn-menu" id="btn-ir-silabario" style="background-color: #9B59B6;">4. Leer por Sílabas 📖</button>
+      <button class="btn-menu" id="btn-ir-gallinas" style="background-color: #3a59d5 ;">1. Contar Gallinas</button>
+      <button class="btn-menu" id="btn-ir-monedas" style="background-color: #40C253;">2. Monedas y Billetes</button>
+      <button class="btn-menu" id="btn-ir-tiendita" style="background-color: #F39C12;">3. Tiendita</button>
+      <button class="btn-menu" id="btn-ir-silabario" style="background-color: #9B59B6;">4. Leer por Sílabas</button>
+      <button class="btn-menu" id="btn-ir-encuentra" style="background-color: #3498DB;">5. Encuentra el Número</button>
     </div>
 
     <div id="actividad-gallinas" class="oculta contenedor-actividad">
@@ -28,6 +33,7 @@
       </div>
       <div id="controles">
         <button id="btn-ant" class="btn-accion">⬅ Anterior</button>
+        <button id="btn-reinicio-gallinas" class="btn-accion" style="background-color: #E74C3C;">Reiniciar</button>
         <button id="btn-sig" class="btn-accion">Siguiente ➡</button>
       </div>
     </div>
@@ -94,6 +100,7 @@
         <button data-nivel="2" onclick="window.cambiarNivelSilabario(2)">Nivel 2</button>
         <button data-nivel="3" onclick="window.cambiarNivelSilabario(3)">Nivel 3</button>
         <button data-nivel="4" onclick="window.cambiarNivelSilabario(4)">Nivel 4</button>
+        <button data-nivel="5" onclick="window.cambiarNivelSilabario(5)">Experto</button>
       </div>
 
       <div class="selector-formato" style="margin-top: 15px;">
@@ -102,14 +109,51 @@
         <button id="btn-formato-inicial" class="btn-formato" style="padding: 5px 15px; font-size: 14px; background-color: #ecf0f1; color: #2c3e50;" onclick="window.cambiarFormatoSilabario('inicial')">Abc</button>
       </div>
 
-      <div id="area-palabra" style="font-size: 90px; font-weight: bold; margin: 40px 0; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); letter-spacing: 2px;">
-        </div>
-
+     <div id="area-palabra" style="font-size: 90px; font-weight: bold; margin: 40px 0; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); letter-spacing: 2px;">
+      </div>
       <div class="controles-juego">
-        <button id="btn-nueva-palabra" style="background-color: #8E44AD; color: white; font-size: 24px;">¡Otra palabra! 🎲</button>
+        <button id="btn-palabra-ant" style="background-color: #3B8ED0; color: white; font-size: 18px; display: none;">⬅ Anterior</button>
+        <button id="btn-nueva-palabra" style="background-color: #8E44AD; color: white; font-size: 24px;">Siguiente ➡</button>
+      </div>
+      <div class="controles-docente" style="margin-top: 15px;">
+        <button id="btn-corregir-silabas" style="background-color: #95A5A6; color: white; font-size: 14px; padding: 8px 12px; border-radius: 6px;">🛠 Corregir división (Docente)</button>
       </div>
     </div>
 
-  </div> <script type="module" src="./src/main.js"></script>
+    <!-- NUEVA ACTIVIDAD: ENCUENTRA EL NÚMERO -->
+    <div id="actividad-encuentra" class="oculta contenedor-actividad" style="background-color: #AED6F1;">
+      <button class="btn-peligro btn-volver">Volver</button>
+      <h2>¡Encuentra el número!</h2>
+      
+      <div class="selector-nivel">
+        <button onclick="cambiarNivelEncuentra(1)">0 a 9</button>
+        <button onclick="cambiarNivelEncuentra(2)">10 en 10</button>
+        <button onclick="cambiarNivelEncuentra(3)">100 en 100</button>
+        <button onclick="cambiarNivelEncuentra(4)">Libre</button>
+      </div>
+
+      <!-- Rango personalizado (Solo visible en Nivel 4) -->
+      <div id="rango-personalizado" style="display: none; margin-top: 15px; background: rgba(255,255,255,0.5); padding: 10px; border-radius: 10px;">
+        <label>De: <input type="number" id="input-min" value="0" style="width: 60px; text-align: center; font-family: inherit; font-size: 16px;"></label>
+        <label> a: <input type="number" id="input-max" value="50" style="width: 60px; text-align: center; font-family: inherit; font-size: 16px;"></label>
+        <button onclick="generarRetoEncuentra()" style="padding: 5px 10px; font-size: 14px; background: #27AE60; color: white;">Aplicar</button>
+      </div>
+
+      <div style="margin: 20px 0;">
+        <h2 style="color: #2C3E50;">Busca el: <span id="lbl-encuentra-objetivo" style="font-size: 38px; color: #E74C3C; display: block; margin-top: 10px; line-height: 1.2;">0</span></h2>
+      </div>
+
+      <div id="opciones-numeros" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+        <!-- Aquí se inyectan las 6 tarjetas -->
+      </div>
+
+      <div class="controles-juego">
+        <button id="btn-cambiar-encuentra" style="background-color: #F39C12; color: white;">Otros Números</button>
+      </div>
+      <h3 id="resultado-encuentra" style="min-height: 30px;"></h3>
+    </div>
+
+  </div>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

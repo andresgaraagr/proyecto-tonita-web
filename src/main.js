@@ -1,4 +1,4 @@
-import { obtenerPalabraAleatoria } from './activities/silabario.js';
+import { obtenerPalabraAleatoria, agregarCorreccion } from './activities/silabario.js';
 import { generarHTMLSilabas } from './utils/colores.js';
 
 // ==========================================
@@ -9,18 +9,29 @@ const actGallinas = document.getElementById('actividad-gallinas');
 const actMonedas = document.getElementById('actividad-monedas');
 const actTiendita = document.getElementById('actividad-tiendita');
 const actSilabario = document.getElementById('actividad-silabario');
+const actEncuentra = document.getElementById('actividad-encuentra'); // <- AGREGADO
 
 document.getElementById('btn-ir-gallinas').addEventListener('click', () => { mostrarPantalla(actGallinas); actualizarInterfazGallinas(); });
 document.getElementById('btn-ir-monedas').addEventListener('click', () => { mostrarPantalla(actMonedas); window.cambiarNivelMonedas(1); });
 document.getElementById('btn-ir-tiendita').addEventListener('click', () => { mostrarPantalla(actTiendita); window.cambiarNivelTiendita(1); });
-document.getElementById('btn-ir-silabario').addEventListener('click', () => { mostrarPantalla(actSilabario); window.cambiarNivelSilabario(0); });
+document.getElementById('btn-ir-silabario').addEventListener('click', () => {
+  mostrarPantalla(actSilabario);
+  window.cambiarNivelSilabario(0);
+});
+
+// <- AGREGADO
+document.getElementById('btn-ir-encuentra').addEventListener('click', () => {
+  mostrarPantalla(actEncuentra);
+  window.cambiarNivelEncuentra(1);
+});
 
 document.querySelectorAll('.btn-volver').forEach(btn => {
   btn.addEventListener('click', () => { mostrarPantalla(menu); });
 });
 
 function mostrarPantalla(pantalla) {
-  [menu, actGallinas, actMonedas, actTiendita, actSilabario].forEach(p => p.classList.add('oculta'));
+  // <- Agregamos actEncuentra a la lista
+  [menu, actGallinas, actMonedas, actTiendita, actSilabario, actEncuentra].forEach(p => p.classList.add('oculta'));
   pantalla.classList.remove('oculta');
 }
 
@@ -44,6 +55,13 @@ document.getElementById('btn-sig').addEventListener('click', () => {
     if (contadorGallinas === 10) animacionDiez();
     else if (contadorGallinas === 20) animacionVeinte();
     else actualizarInterfazGallinas();
+  }
+});
+
+document.getElementById('btn-reinicio-gallinas').addEventListener('click', () => {
+  if (!enAnimacionGallinas) {
+    contadorGallinas = 0;
+    actualizarInterfazGallinas();
   }
 });
 
@@ -374,8 +392,10 @@ function revisarTiendita() {
 // ==========================================
 // LÓGICA: SILABARIO
 // ==========================================
-let nivelSilabario = 0; 
-let formatoSilabario = 'minusculas'; 
+let nivelSilabario = 0;
+let formatoSilabario = 'minusculas';
+let historialSilabario = [];
+let indiceSilabario = -1;
 
 window.cambiarNivelSilabario = function(nivel) {
   nivelSilabario = nivel;
@@ -384,6 +404,8 @@ window.cambiarNivelSilabario = function(nivel) {
     const dataNivel = b.getAttribute('data-nivel');
     b.classList.toggle('activo', dataNivel !== null && parseInt(dataNivel) === nivel);
   });
+  historialSilabario = []; // Reiniciamos historial al cambiar nivel
+  indiceSilabario = -1;
   mostrarNuevaPalabra();
 };
 
@@ -399,14 +421,46 @@ window.cambiarFormatoSilabario = function(formato) {
       b.style.color = '#2c3e50';
     }
   });
-  mostrarNuevaPalabra();
+  if (indiceSilabario >= 0) renderizarPalabraActual(); // Solo re-renderiza con el nuevo formato
 };
 
 document.getElementById('btn-nueva-palabra').addEventListener('click', mostrarNuevaPalabra);
 
-function mostrarNuevaPalabra() {
-  let palabra = obtenerPalabraAleatoria(nivelSilabario);
+document.getElementById('btn-palabra-ant').addEventListener('click', () => {
+  if (indiceSilabario > 0) {
+    indiceSilabario--;
+    renderizarPalabraActual();
+  }
+});
+
+document.getElementById('btn-corregir-silabas').addEventListener('click', () => {
+  if (indiceSilabario < 0) return;
+  const palabraBase = historialSilabario[indiceSilabario];
+  const correccion = prompt(`La palabra actual es "${palabraBase}". Escríbela dividida por guiones (ej. pa-la-bra):`);
   
+  if (correccion && correccion.includes('-')) {
+    agregarCorreccion(palabraBase, correccion.trim());
+    renderizarPalabraActual(); // Se actualiza la pantalla inmediatamente
+  }
+});
+
+function mostrarNuevaPalabra() {
+  if (indiceSilabario < historialSilabario.length - 1) {
+    // Si fuimos hacia atrás, avanzar en el historial
+    indiceSilabario++;
+  } else {
+    // Generar nueva palabra y agregar al historial
+    let palabra = obtenerPalabraAleatoria(nivelSilabario);
+    historialSilabario.push(palabra);
+    indiceSilabario = historialSilabario.length - 1;
+  }
+  renderizarPalabraActual();
+}
+
+function renderizarPalabraActual() {
+  let palabra = historialSilabario[indiceSilabario];
+  if (!palabra) return;
+
   if (formatoSilabario === 'mayusculas') {
     palabra = palabra.toUpperCase();
   } else if (formatoSilabario === 'inicial') {
@@ -414,7 +468,203 @@ function mostrarNuevaPalabra() {
   } else {
     palabra = palabra.toLowerCase();
   }
-
+  
   const areaPalabra = document.getElementById('area-palabra');
   areaPalabra.innerHTML = generarHTMLSilabas(palabra);
+  
+  // Ocultar botón 'Anterior' si estamos en la primera palabra
+  document.getElementById('btn-palabra-ant').style.display = (indiceSilabario > 0) ? 'inline-block' : 'none';
+}
+ 
+
+// ==========================================
+// LÓGICA: ENCUENTRA EL NÚMERO
+// ==========================================
+let nivelEncuentra = 1;
+let objetivoEncuentra = 0;
+let intentosEncuentra = 0;
+
+window.cambiarNivelEncuentra = function(nivel) {
+  nivelEncuentra = nivel;
+  
+  // Resaltar botón activo
+  const botones = document.querySelectorAll('#actividad-encuentra .selector-nivel button');
+  botones.forEach((b, i) => b.classList.toggle('activo', i === nivel - 1));
+
+  // Mostrar u ocultar el panel de rango personalizado
+  const panelPersonalizado = document.getElementById('rango-personalizado');
+  if (nivel === 4) {
+    panelPersonalizado.style.display = 'block';
+  } else {
+    panelPersonalizado.style.display = 'none';
+  }
+
+  window.generarRetoEncuentra();
+};
+
+window.generarRetoEncuentra = function() {
+  const contenedor = document.getElementById('opciones-numeros');
+  const resultado = document.getElementById('resultado-encuentra');
+  
+  contenedor.innerHTML = '';
+  resultado.textContent = '';
+  intentosEncuentra = 0; // <- Reiniciamos los intentos al empezar un nuevo reto
+  
+  let opciones = [];
+  let min = 0, max = 9, salto = 1;
+
+  // Configurar rangos según nivel
+  if (nivelEncuentra === 1) {
+    min = 0; max = 9; salto = 1;
+  } else if (nivelEncuentra === 2) {
+    min = 0; max = 100; salto = 10;
+  } else if (nivelEncuentra === 3) {
+    min = 0; max = 1000; salto = 100;
+  } else if (nivelEncuentra === 4) {
+    min = parseInt(document.getElementById('input-min').value);
+    max = parseInt(document.getElementById('input-max').value);
+    salto = 1;
+    
+    // Validación de seguridad para que siempre haya margen para sacar 6 números
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = 10;
+    if (max - min < 5) {
+      max = min + 6;
+      document.getElementById('input-max').value = max;
+    }
+  }
+
+  // Generar 6 opciones únicas
+  while (opciones.length < 6) {
+    let num;
+    if (salto > 1) {
+      // Para saltos de 10 o 100 (Ej: 100 / 10 = 10 pasos posibles)
+      let pasos = max / salto;
+      num = randInt(0, pasos) * salto;
+    } else {
+      num = randInt(min, max);
+    }
+
+    if (!opciones.includes(num)) {
+      opciones.push(num);
+    }
+  }
+
+  // Mezclar para asegurar aleatoriedad visual
+  opciones.sort(() => Math.random() - 0.5);
+
+  // Seleccionar uno de esos 6 como objetivo
+  objetivoEncuentra = opciones[randInt(0, 5)];
+  
+  // Convertimos el número a letras y lo ponemos en mayúsculas para que resalte
+  const numeroEnTexto = numeroALetras(objetivoEncuentra).toUpperCase();
+  document.getElementById('lbl-encuentra-objetivo').textContent = numeroEnTexto;
+
+  // Renderizar los botones
+  opciones.forEach(num => {
+    const btn = document.createElement('button');
+    btn.className = 'tarjeta-numero';
+    btn.textContent = num;
+    btn.onclick = () => verificarEncuentra(btn, num);
+    contenedor.appendChild(btn);
+  });
+};
+
+function verificarEncuentra(btnClic, numSeleccionado) {
+  const botones = document.querySelectorAll('#opciones-numeros .tarjeta-numero');
+  const resultado = document.getElementById('resultado-encuentra');
+
+  if (numSeleccionado === objetivoEncuentra) {
+    // Bloquear los botones si acertó
+    botones.forEach(b => b.disabled = true);
+    
+    btnClic.classList.add('correcto');
+    resultado.textContent = "¡Muy bien! Lo encontraste.";
+    resultado.style.color = "#27AE60";
+    
+    setTimeout(() => {
+      window.generarRetoEncuentra();
+    }, 1500);
+
+  } else {
+    // Sumamos un intento fallido
+    intentosEncuentra++;
+    
+    if (intentosEncuentra < 3) {
+      // Intento 1 y 2: Bloqueo temporal para evitar clics rápidos
+      botones.forEach(b => b.disabled = true);
+      
+      btnClic.classList.add('incorrecto');
+      resultado.textContent = "¡Intenta de nuevo!";
+      resultado.style.color = "#E74C3C";
+      
+      // Medio segundo después...
+      setTimeout(() => {
+        // Desaparecemos el botón erróneo ocultándolo (visibility mantiene el layout intacto)
+        btnClic.style.visibility = 'hidden';
+        resultado.textContent = "";
+        
+        // Volvemos a habilitar los botones que sigan visibles
+        botones.forEach(b => {
+          if (b.style.visibility !== 'hidden') b.disabled = false;
+        });
+      }, 500);
+      
+    } else {
+      // Tercer intento fallido: Mostramos el correcto y pasamos al siguiente
+      botones.forEach(b => b.disabled = true);
+      
+      btnClic.classList.add('incorrecto');
+      resultado.textContent = "¡Ese no es! Mira bien cuál era.";
+      resultado.style.color = "#E74C3C";
+      
+      // Iluminar el correcto en verde
+      botones.forEach(b => {
+        if (parseInt(b.textContent) === objetivoEncuentra) {
+          b.classList.add('correcto');
+        }
+      });
+
+      // Pasar de reto después de 2.5 segundos
+      setTimeout(() => {
+        window.generarRetoEncuentra();
+      }, 2500);
+    }
+  }
+}
+
+document.getElementById('btn-cambiar-encuentra').addEventListener('click', window.generarRetoEncuentra);
+// Función para convertir números a letras en español
+function numeroALetras(num) {
+  if (num === 0) return 'cero';
+  if (num === 100) return 'cien';
+  if (num === 1000) return 'mil';
+
+  const unidades = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+  const decenas = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+  const centenas = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+
+  if (num < 30) return unidades[num];
+  
+  if (num < 100) {
+    let u = num % 10;
+    let d = Math.floor(num / 10);
+    return decenas[d] + (u === 0 ? '' : ' y ' + unidades[u]);
+  }
+  
+  if (num < 1000) {
+    let c = Math.floor(num / 100);
+    let resto = num % 100;
+    return centenas[c] + (resto === 0 ? '' : ' ' + numeroALetras(resto));
+  }
+  
+  // Por si en el nivel libre ponen números más grandes
+  if (num > 1000) {
+    let m = Math.floor(num / 1000);
+    let resto = num % 1000;
+    let prefix = m === 1 ? 'mil' : numeroALetras(m) + ' mil';
+    return prefix + (resto === 0 ? '' : ' ' + numeroALetras(resto));
+  }
+
+  return num;
 }

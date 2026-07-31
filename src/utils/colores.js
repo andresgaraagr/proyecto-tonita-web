@@ -10,8 +10,11 @@ export function generarHTMLSilabas(palabra) {
     
     silabas.forEach((silaba, index) => {
         const color = colores[index % colores.length];
+        // Resaltar vocales acentuadas con la clase 'acento-brillante'
+        const silabaConBrillo = silaba.replace(/([áéíóúÁÉÍÓÚ])/g, '<span class="acento-brillante">$1</span>');
+        
         // Envolvemos cada sílaba en una etiqueta de HTML con su color
-        html += `<span style="color: ${color}; margin: 0 2px;">${silaba}</span>`;
+        html += `<span style="color: ${color}; margin: 0 2px;">${silabaConBrillo}</span>`;
     });
     
     return html;
